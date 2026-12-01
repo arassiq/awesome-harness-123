@@ -13,6 +13,7 @@ from pathlib import Path
 from awesome_harness import __version__
 from awesome_harness.bootstrap import initialize
 from awesome_harness.config import HarnessConfigError, load_config
+from awesome_harness.coordination import CoordinationError, Coordinator
 from awesome_harness.local_install import (
     LocalInstallError,
     disable_local_install,
@@ -100,11 +101,38 @@ def build_parser() -> argparse.ArgumentParser:
     doctor_parser.add_argument("--json", action="store_true", dest="as_json")
 
     subparsers.add_parser("eval", help="show the current evaluation scaffold")
+    task_parser = subparsers.add_parser("task", help="experimental bounded worker coordination")
+    task_parser.add_argument("--store", type=Path, default=Path(".harness/runs/coordination"))
+    tasks = task_parser.add_subparsers(dest="operation", required=True)
+    create_task = tasks.add_parser("create")
+    create_task.add_argument("order", type=Path)
+    create_task.add_argument("--root", type=Path, required=True)
+    sessions_parser = tasks.add_parser("sessions", help="list harness-known session bindings")
+    sessions_parser.add_argument("--limit", type=int, default=100)
+    for operation in ("show", "events", "verify", "dispatch", "review", "recover", "followup"):
+        task_command = tasks.add_parser(operation)
+        task_command.add_argument("task_id")
+        if operation == "followup":
+            task_command.add_argument("--message", required=True)
+        if operation == "events":
+            task_command.add_argument("--after", type=int, default=0)
+            task_command.add_argument("--limit", type=int, default=100)
+        if operation == "recover":
+            task_command.add_argument("--confirm-stopped", action="store_true")
+            task_command.add_argument("--reason", required=True)
+        if operation == "dispatch":
+            task_command.add_argument("--model")
+            task_command.add_argument("--command", nargs=argparse.REMAINDER, dest="worker_command")
+        if operation == "review":
+            task_command.add_argument("--accept", action="store_true")
+            task_command.add_argument("--reason", required=True)
     return parser
 
 
 def main(argv: Sequence[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
+    if args.command == "task":
+        return _run_task(args)
     if args.command == "init":
         return _run_init(
             Path(args.path),
@@ -130,9 +158,45 @@ def main(argv: Sequence[str] | None = None) -> int:
     return 2
 
 
-def _run_init(
-    path: Path, *, dry_run: bool, apply_now: bool, local_install: bool
-) -> int:
+def _run_task(args: argparse.Namespace) -> int:
+    try:
+        coordinator = Coordinator(args.store)
+        operation = args.operation
+        if operation == "sessions":
+            print(json.dumps(coordinator.sessions(limit=args.limit)))
+            return 0
+        if operation == "create":
+            result = coordinator.create(
+                args.root, json.loads(args.order.read_text(encoding="utf-8"))
+            )
+        elif operation == "events":
+            print(json.dumps(coordinator.events(args.task_id, after=args.after, limit=args.limit)))
+            return 0
+        elif operation == "recover":
+            result = coordinator.recover(
+                args.task_id, confirm_stopped=args.confirm_stopped, reason=args.reason
+            )
+        elif operation == "dispatch":
+            result = coordinator.dispatch(
+                args.task_id, command=args.worker_command, model=args.model
+            )
+        elif operation == "followup":
+            result = coordinator.followup(args.task_id, args.message)
+        elif operation == "verify":
+            result = coordinator.verify(args.task_id)
+        elif operation == "review":
+            result = coordinator.review(args.task_id, accept=args.accept, reason=args.reason)
+        else:
+            result = coordinator.get(args.task_id)
+        print(json.dumps(coordinator.view(result), ensure_ascii=False))
+        failed = result["status"] in {"worker_failed", "verification_failed"}
+        return 1 if operation in {"dispatch", "followup", "verify"} and failed else 0
+    except (CoordinationError, OSError, ValueError) as error:
+        print(f"error: {error}", file=sys.stderr)
+        return 2
+
+
+def _run_init(path: Path, *, dry_run: bool, apply_now: bool, local_install: bool) -> int:
     if dry_run and apply_now:
         print("error: --dry-run and --apply cannot be combined", file=sys.stderr)
         return 2

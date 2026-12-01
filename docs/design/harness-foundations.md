@@ -160,6 +160,17 @@ Every material harness change should state:
 5. The measured result.
 6. The human decision to promote or reject it.
 
+### End-to-end behavior is the primary verification boundary
+
+New behavior should first be verified through the same public entry point and cross-component path
+that a user or calling agent experiences. The test should assert observable outcomes and material
+side effects, not internal implementation details.
+
+Unit tests remain valuable for fast feedback, boundary conditions, and precise failure diagnosis,
+but unit tests alone are not sufficient evidence that a product behavior works. When a realistic
+end-to-end test is impractical, the change should record why and provide the closest executable
+integration evidence available.
+
 ### Cache continuity is a first-class constraint
 
 Context reduction and cost reduction are not equivalent. A strategy may send fewer tokens in the next request while costing more overall if it frequently rewrites the prompt prefix and forces uncached re-prefills.

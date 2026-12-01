@@ -91,7 +91,7 @@ The OpenCode tool-use study is intentionally downstream of the eval baseline. It
 src/awesome_harness/  CLI and core behavior
 scaffold/             portable agent, docs, and eval baseline
 norms/                canonical shared norm library vendored by init
-tests/                executable unit tests
+tests/                executable end-to-end, integration, and unit tests
 evals/                benchmark cases and result conventions
 schemas/              machine-readable public contracts
 docs/design/          architecture and problem framing
@@ -102,7 +102,9 @@ docs/runbook/         operator-facing command reference
 
 ## Contributing
 
-Start with `docs/design/harness-foundations.md`. Keep policy runtime-neutral, put runtime-specific behavior behind adapters, and accompany behavioral changes with an eval or test.
+Start with `docs/design/harness-foundations.md`. Keep policy runtime-neutral, put runtime-specific
+behavior behind adapters, and verify behavioral changes through the user-facing end-to-end path as
+closely as practical. Use focused unit tests as supporting coverage.
 
 ## License
 

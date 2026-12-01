@@ -9,7 +9,7 @@ This is the human-readable command surface. It will eventually be generated from
 | `uv sync --extra dev` | Create/update the environment and install development tools. |
 | `uv run harness doctor` | Report harness and local prerequisite information. |
 | `uv run harness validate` | Check the repository's required structure. |
-| `uv run pytest` | Run unit tests. |
+| `uv run pytest` | Run the end-to-end, integration, and unit test suite. |
 | `uv run ruff check .` | Run static lint checks. |
 | `uv run mypy src` | Run strict type checks. |
 

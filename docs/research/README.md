@@ -4,6 +4,9 @@ Research belongs here when it can change a harness decision. Each note should se
 
 Current tracks:
 
+- `cache-controls.md` — verified cache settings, provider differences, and Codex configuration limits.
+- `handoff-smoke-eval.md` — measured pilot results and the blocked comparative-cost conclusion.
+
 - `local-knowledge-rag.md` — high-priority local retrieval, code norms, personal notes, and
   graph-assisted context selection after CliffCompaction.
 - `tool-use-optimization.md` — OpenCode tool-exposure experiments after the baseline eval runner.

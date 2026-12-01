@@ -15,6 +15,8 @@ it.
 - Use `gh` for GitHub operations when it is installed and authenticated.
 - Estimate work from dependencies, uncertainty, and verification—not conventional human calendar
   timelines. Do not reject a sound approach solely because a human-only estimate would be long.
-- Prefer small, reviewable changes and verify them in proportion to risk. Record evidence for
-  changes to routing, context, tools, or compaction.
+- Prefer small, reviewable changes. Verify new behavior through the user-facing end-to-end path as
+  closely as practical. Use unit tests for focused coverage, but do not treat unit tests alone as
+  sufficient product evidence. Record evidence for changes to routing, context, tools, or
+  compaction.
 - Do not silently change project policy. Propose norm or instruction changes for human review.
