@@ -147,6 +147,11 @@ norms/
 All three examples are draft and advisory. They are authoring scaffolds, not accepted engineering
 rules.
 
+The library also contains the user-requested active advisory norm
+`architecture.project_structure` under `norms/architecture/`. It is scoped to design, scaffolding,
+and refactoring tasks, not always loaded. Its general principles do not authorize a specific
+project reorganization or activate the backend drafts.
+
 ## Portable vendoring
 
 The repository-root `norms/` tree is the canonical shared library bundled into release wheels.

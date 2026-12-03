@@ -4,6 +4,7 @@ Research belongs here when it can change a harness decision. Each note should se
 
 Current tracks:
 
+- `opencode-approval-controls.md` — installed auto-approval flag, permission rules, and server boundary.
 - `cache-controls.md` — verified cache settings, provider differences, and Codex configuration limits.
 - `handoff-smoke-eval.md` — measured pilot results and the blocked comparative-cost conclusion.
 

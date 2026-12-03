@@ -22,6 +22,8 @@ from pathlib import Path
 from typing import Any
 
 from awesome_harness.environments import ComposeEnvironment, validate_environment
+from awesome_harness.reports import read_report
+from awesome_harness.runtime_observation import permission_observation
 from awesome_harness.usage import opencode_usage
 from awesome_harness.workspaces import provision, snapshot
 
@@ -340,6 +342,7 @@ class Coordinator:
             else [
                 "opencode",
                 "run",
+                "--auto",
                 "--format",
                 "json",
                 "--standalone",
@@ -425,9 +428,7 @@ class Coordinator:
                 exit_code = process.returncode
             if exit_code != 0:
                 raise CoordinationError(f"worker process exited {exit_code}")
-            if report_path.stat().st_size > 16384:
-                raise CoordinationError("worker report file too large")
-            task["report"] = validate_report(json.loads(report_path.read_text(encoding="utf-8")))
+            task["report"] = validate_report(read_report(report_path))
         except (OSError, ValueError) as failure:
             if process is not None and exit_code is None:
                 self._interrupted(task, str(failure))
@@ -464,6 +465,20 @@ class Coordinator:
             "outside_scope": outside,
         }
         if command is None:
+            permissions = permission_observation(
+                directory / "stdout.log",
+                (directory / "stdout.log").relative_to(self.store).as_posix(),
+            )
+            task["worker_observation"]["permissions"] = permissions
+            if permissions["denied_record_count"] and task["status"] == "worker_failed":
+                task["worker_observation"]["recovery"] = {
+                    "reason": "worker_failed_with_observed_denials",
+                    "next_action": (
+                        "Inspect the referenced tool errors and preserved workspace. "
+                        "A denial may not explain every failure. Review required capabilities "
+                        "before a new attempt; do not automatically retry or widen permissions."
+                    ),
+                }
             task["runtime_usage"] = opencode_usage(directory / "stdout.log")
             ids = task["runtime_usage"]["session_ids"]
             if continuing and ids != [binding["session_id"]]:
@@ -487,6 +502,7 @@ class Coordinator:
                 "session_id": (task.get("session_binding") or {}).get("session_id"),
                 "status": task["status"],
                 "usage": task.get("runtime_usage"),
+                "permissions": (task.get("worker_observation") or {}).get("permissions"),
             }
         )
         task["version"] += 1

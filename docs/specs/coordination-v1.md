@@ -81,11 +81,28 @@ the event list (100 records by default, maximum 1,000 per call); consumers resum
 sequence. Events include state, task version, attempt identity, and recording timestamp. Existing
 older events may lack these additional fields. Default task output excludes logs and full results.
 
-The OpenCode adapter uses the inspected `opencode run --format json --standalone` interface, with
+The OpenCode adapter uses the inspected `opencode run --auto --format json --standalone` interface, with
 an optional explicit model. It does not change global settings or install an OpenCode plugin. It
 uses the runtime's existing tool permissions. `dispatch --command ...` is a controlled process
 adapter for integration tests or explicitly selected local workers; its prompt arrives on stdin.
 Neither process adapter is a security boundary or a portable replacement for runtime permissions.
+`--auto` approves pending requests, not explicit denies, and does not grant OS authority. Current
+worker execution is not hard-sandboxed by the harness. Use explicitly approved execution scope.
+
+### Observed permission denials
+
+OpenCode output is inspected for the exact v2.2.1 `tool_use` error shape measured in the live probe:
+`state.status = "error"` and `state.error = "Permission denied: TOOL"` for that record's tool.
+`worker_observation.permissions` contains counts, at most ten entries, and raw stdout line references;
+per-turn history preserves the observation. Worker prose and generic errors do not match this rule.
+Arguments/output stay in private artifacts, not the default summary. This is a runtime tool-error
+observation, not proof of which policy rule fired or whether a capability was essential.
+
+Successful recovery stays `reported`; verification and manager review remain required. Failure
+with observed denials stays `worker_failed` with bounded `recovery` inspection guidance. Preserve
+the workspace/artifacts; do not automatically retry, resume, or grant access. Existing continuation
+and reconciliation gates still apply. JSONL parsing skips malformed and oversized records with
+visible counters; its provisional record limit is 1 MiB. No matching record is not proof of no denial.
 
 ## Worker report
 
@@ -125,7 +142,13 @@ The prompt requests a JSON file with exactly these fields:
 ```
 
 Structural validation does not prove these statements. Evidence strings are worker claims and are
-not yet resolved by a general artifact registry. The authoritative verification association is the
+not instructions. Report ingestion uses a bounded regular-file read without following symlinks in
+the path. It rejects duplicate JSON keys, nonstandard constants, invalid UTF-8, malformed JSON, and
+excessive parser nesting. Raw input is limited to 16 KiB; the normalized report remains limited to
+4,096 bytes. Unsupported safe-open primitives fail closed. This reader is not filesystem
+containment: authorized writers, hard links, and broader store authority remain separate concerns.
+
+Evidence strings are not yet resolved by a general artifact registry. The authoritative verification association is the
 coordinator's own run manifest. Arbitrary worker report pointers do not establish verification.
 The first live trial included a worker-owned temporary report pointer, demonstrating why those two
 channels must remain distinct. A reusable installed skill and richer claim-level evidence schema

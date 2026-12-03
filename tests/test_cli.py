@@ -51,7 +51,7 @@ def test_norms_validate_shared_initialized_library(tmp_path: Path, capsys: objec
     assert main(["init", str(tmp_path)]) == 0
 
     assert main(["norms", "validate", str(tmp_path)]) == 0
-    assert "Validated 3 norms" in capsys.readouterr().out  # type: ignore[attr-defined]
+    assert "Validated 4 norms" in capsys.readouterr().out  # type: ignore[attr-defined]
 
 
 def test_default_local_init_requires_git(tmp_path: Path, capsys: object) -> None:

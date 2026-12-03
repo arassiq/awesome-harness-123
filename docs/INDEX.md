@@ -9,7 +9,17 @@
 
 ## Design and specifications
 
+- `design/project-structure.md` — current package assessment, proposed subpackages, migration checks,
+  and sources; no code moves performed.
 - `design/isolation-and-eval-baseline.md` — worktree/container implementation and three-arm eval plan.
+- `design/filesystem-enforcement.md` — proposed worker access boundary, backend choices,
+  and enforcement acceptance tests; discussion draft, not implemented policy.
+- `design/worker-report-boundary.md` — existing report checks, parser/evidence hardening gaps,
+  and investigation needed before scoped tool auto-approval.
+- `design/permission-denial-recovery.md` — proposed observable capability escalation and recovery,
+  separate from generic worker failure; not implemented policy.
+- `design/observability-contract.md` — current evidence/event/view boundaries and proposed unified
+  harness event channel; discussion draft.
 
 - `specs/tool-registry.md` — the canonical-schema boundary and adapter model.
 - `specs/norm-library.md` — bounded coding norms, deterministic selection, and portable vendoring.
@@ -20,6 +30,7 @@
 ## Research
 
 - `research/cache-controls.md` — provider cache controls and Codex app/CLI limitations.
+- `research/opencode-approval-controls.md` — installed auto-approval support and tool-executing server boundary.
 - `research/session-continuation-trial.md` — live two-turn evidence, wrong-checkout failure,
   and workspace regression checks.
 - `research/handoff-smoke-eval.md` — measured three-route setup pilot, not a cost winner.
