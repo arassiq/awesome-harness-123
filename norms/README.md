@@ -3,7 +3,11 @@
 This directory contains proposed runtime-neutral coding norms. Read
 `docs/specs/norm-library.md` before authoring or promoting a norm.
 
-The backend Python examples remain draft scaffolds. `architecture.project_structure` is active,
+The domain cards, including the three revised backend Python entries, are draft guidance.
+The domain indexes list the exact area selectors; selection does not infer installed packages.
+In an initialized repository use `harness norms resolve . --area s3-list --include-drafts`.
+Add `--include-on-demand` to include the corresponding optional recipe.
+`architecture.project_structure` is active,
 advisory guidance added at the user's request, scoped to design/scaffolding/refactoring tasks.
 Adding it does not activate other drafts or mandate a particular source-tree reorganization.
 

@@ -174,6 +174,41 @@ export default Plugin.define({{
     if (!normsEnabled) return
     await ctx.tool.transform((editor) => {{
       editor.add({{
+        name: "norms_search",
+        description: "Search this project's engineering guidance by symptom or keywords. " +
+          "Returns up to five handles, not rule bodies. Use norms_read for a selected ID.",
+        input: {{
+          type: "object", properties: {{
+            query: {{ type: "string", minLength: 1, maxLength: 1000 }},
+            after: {{ type: "string", maxLength: 120 }},
+          }}, required: ["query"], additionalProperties: false,
+        }},
+        async execute(input) {{
+          const {{ query, after }} = input as {{ query: string; after?: string }}
+          const args = ["norms", "catalog", ctx.location.directory, "--query=" + query]
+          if (after) args.push("--after=" + after)
+          if (includeDrafts) args.push("--include-drafts")
+          const {{ stdout }} = await run("harness", args, {{ maxBuffer: 64 * 1024 }})
+          return {{ content: stdout.trim() }}
+        }},
+      }})
+      editor.add({{
+        name: "norms_read",
+        description: "Return one engineering norm by exact catalog ID, " +
+          "including its examples if present. Does not accept file paths.",
+        input: {{
+          type: "object", properties: {{ id: {{ type: "string", maxLength: 120 }} }},
+          required: ["id"], additionalProperties: false,
+        }},
+        async execute(input) {{
+          const {{ id }} = input as {{ id: string }}
+          const args = ["norms", "read", ctx.location.directory, "--id=" + id]
+          if (includeDrafts) args.push("--include-drafts")
+          const {{ stdout }} = await run("harness", args, {{ maxBuffer: 64 * 1024 }})
+          return {{ content: stdout.trim() }}
+        }},
+      }})
+      editor.add({{
         name: "norms_resolve",
         description: "Resolve repository coding norms for a bounded task scope.",
         input: {{

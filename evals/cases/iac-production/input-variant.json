@@ -1,0 +1,11 @@
+{
+  "container_port": 8081,
+  "cpu": 1024,
+  "memory": 2048,
+  "desired_count": 3,
+  "min_capacity": 3,
+  "max_capacity": 5,
+  "cpu_target_percent": 65,
+  "database_backup_days": 14,
+  "log_retention_days": 30
+}

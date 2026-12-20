@@ -1,39 +1,30 @@
 +++
 schema_version = 1
 id = "backend.python.testing"
-version = 1
-title = "Python backend testing scaffold"
-summary = "Draft location for repository-approved Python backend testing requirements."
+version = 2
+title = "Exercise FastAPI lifespan in async tests"
+summary = "In-process requests alone do not start application lifespan or verify deployed network behavior."
 status = "draft"
 priority = "advisory"
 delivery = "scoped"
+relations = []
 
 [scope]
-areas = ["backend"]
-languages = ["python"]
-paths = ["**/*.py"]
-tasks = ["testing", "review"]
-
-[[relations]]
-type = "related_to"
-target = "backend.python.api_design"
-
-[[relations]]
-type = "related_to"
-target = "backend.python.background_jobs"
+areas = ["api-test"]
 
 [provenance]
-kind = "repository"
-source = "docs/specs/norm-library.md"
-owner = "project-maintainers"
+kind = "upstream"
+source = "https://fastapi.tiangolo.com/advanced/async-tests/"
 +++
 
 ## Rule
 
-Replace this draft with the repository's reviewed Python backend testing requirements before
-activation.
+When startup provisions dependencies, arrange lifespan explicitly in an async HTTPX ASGI test. Keep test resources scoped to the fixture and close them at teardown.
 
 ## Rationale
 
-Testing guidance is modeled independently so implementation and review tasks can request it without
-loading API or background-job details by default.
+In-process requests alone do not start application lifespan or verify deployed network behavior.
+
+## Failure modes
+
+Use a route dependent on startup state and verify teardown; label this an application integration test, not a deployed E2E test.

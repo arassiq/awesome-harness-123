@@ -1,20 +1,17 @@
-# Norm library index
+# Norm lookup
 
-```text
-backend
-└── python
-    ├── backend.python.api_design
-    ├── backend.python.background_jobs
-    └── backend.python.testing
-```
+- [Cloud](cloud/INDEX.md): IAM, ECS, RDS, S3, SQS, LocalStack
+- [Infrastructure](infra/INDEX.md): Terraform, OpenTofu
+- [Data](data/INDEX.md): PostgreSQL, connection pools
+- [Python](python/INDEX.md): async, FastAPI, SQLAlchemy, migrations
+- [TypeScript](typescript/INDEX.md): input and promise boundaries
+- [Patterns](patterns/INDEX.md): caching, pagination, retries
+- [Agents](agents/INDEX.md): evals, harnesses, LangChain, MCP
+- [Architecture](architecture/project-structure.md): module boundaries (active advisory)
 
-- `backend.python.api_design`: API-specific authoring scaffold.
-- `backend.python.background_jobs`: cron and background-job authoring scaffold.
-- `backend.python.testing`: testing-specific authoring scaffold.
-- `architecture.project_structure`: active advisory guidance for project layout and module boundaries;
-  see `architecture/project-structure.md`. Selected for design, scaffolding, and refactoring tasks,
-  not automatically loaded for every request.
-
-Generate runtime indexes from norm metadata rather than parsing this human navigation page.
-This hierarchy is one authoring level, not a recursive model-facing router. Deterministic selectors
-choose applicable norms; `related_to` edges do not automatically load sibling files.
+Preview drafts in an initialized target: `harness norms resolve . --area ecs-scaling --include-drafts`.
+Unsure of selector? `harness norms catalog . --query pagination --include-drafts` returns up to
+five handles; read the named file under the norm root or pass back `--after` for the next page.
+Both keywords and sentences use partial-match BM25. In OpenCode use `norms_search`, then
+`norms_read` on one returned ID. Ranked hits are suggestions, not selected policy.
+For optional linked examples: `harness norms catalog . --neighbors backend.python.api_design --include-drafts`.

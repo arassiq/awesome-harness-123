@@ -1,0 +1,3 @@
+run "example" {
+  command = apply
+}

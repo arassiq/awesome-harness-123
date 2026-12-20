@@ -1,0 +1,16 @@
+[
+  ["When two clients edit the same note the later save overwrites the first revision","lost updates","patterns.conditional-update"],
+  ["Our queue keeps delivering a message twice after the consumer restarts","queue redelivery","cloud.sqs-delivery"],
+  ["During rollout the new ECS tasks never become healthy and the deployment stalls","ECS rollout","cloud.ecs-rollout"],
+  ["A migration renamed a database column but all the old values disappeared","migration rename","python.alembic"],
+  ["Requests for two different tenants sometimes get the same cached product","cache tenant","patterns.cache"],
+  ["My Python endpoint blocks other requests during a slow outbound call","blocking I/O","python.async-io"],
+  ["A small release cohort has errors but the fleet average looks fine","canary","patterns.canary"],
+  ["An agent resumes a graph and writes the same thing again after an interrupt","graph replay","agents.langgraph"],
+  ["How do I stop the old React request replacing the new screen?","React request","typescript.stale-response"],
+  ["Return every S3 object under this prefix even if the listing spans several pages","S3 pages","cloud.s3-list"],
+  ["hydroponic orchid nutrient schedule","orchid",null],
+  ["sourdough fermentation temperature","sourdough",null],
+  ["How do I model failure rates for a wind turbine fleet?","wind turbine",null],
+  ["How long should a camera exposure last at night?","camera exposure",null]
+]

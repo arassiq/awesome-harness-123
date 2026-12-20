@@ -7,6 +7,9 @@ This repository builds and evaluates a portable development-agent harness. Prese
 ## Working rules
 
 - Read `docs/design/harness-foundations.md` before changing architecture.
+- When looking for coding guidance or references, start at `norms/INDEX.md`, then use
+  `harness norms resolve` with the task's area, language, path, and task type. Load only applicable
+  norms and relevant referenced examples; do not ingest the whole library or treat drafts as active.
 - Treat evals as product behavior: changes to routing, context, tools, or compaction require evidence.
 - Verify behavioral changes through the user-facing end-to-end path as closely as practical. Use
   unit tests for focused coverage, but do not treat unit tests alone as sufficient product evidence.

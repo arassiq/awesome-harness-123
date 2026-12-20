@@ -24,6 +24,7 @@ from awesome_harness.local_install import (
     record_managed_paths,
 )
 from awesome_harness.managed import ManagedStateError, apply, plan, status
+from awesome_harness.norm_search import rank_norms
 from awesome_harness.norms import (
     NormValidationError,
     ScopeContext,
@@ -83,6 +84,18 @@ def build_parser() -> argparse.ArgumentParser:
     norms_validate = norms_subparsers.add_parser("validate", help="validate a norm library")
     norms_validate.add_argument("root", nargs="?", default=".")
     norms_validate.add_argument("--json", action="store_true", dest="as_json")
+    catalog = norms_subparsers.add_parser("catalog", help="find small norm previews by topic")
+    catalog.add_argument("root", nargs="?", default=".")
+    lookup = catalog.add_mutually_exclusive_group(required=True)
+    lookup.add_argument("--query", "--intent", dest="intent", help="rank partial word matches")
+    lookup.add_argument("--all-terms", dest="literal", help="require every term in metadata")
+    lookup.add_argument("--neighbors", metavar="ID", help="preview one hop from a visible norm")
+    catalog.add_argument("--after", default="", help="resume after this stable norm ID")
+    catalog.add_argument("--include-drafts", action="store_true")
+    read = norms_subparsers.add_parser("read", help="read one visible norm by exact ID")
+    read.add_argument("root", nargs="?", default=".")
+    read.add_argument("--id", required=True)
+    read.add_argument("--include-drafts", action="store_true")
     norms_resolve = norms_subparsers.add_parser("resolve", help="resolve norms for a task scope")
     norms_resolve.add_argument("root", nargs="?", default=".")
     norms_resolve.add_argument("--area")
@@ -272,6 +285,60 @@ def _run_norms(args: argparse.Namespace) -> int:
                 print(f"Validated {len(index.norms)} norms from {config.norms.source}")
             return 0
         include_drafts = bool(args.include_drafts or config.norms.include_drafts)
+        if args.norms_command in {"catalog", "read"}:
+            visible = [n for n in index.norms if n.status == "active"
+                       or (include_drafts and n.status == "draft")]
+            if args.norms_command == "read":
+                card = next((n for n in visible if n.id == args.id), None)
+                if card is None:
+                    raise NormValidationError("unknown or unavailable norm ID")
+                print(render_norm_bundle([card]), end="")
+                return 0
+            terms = (args.literal or "").casefold().split()
+            if not terms and args.neighbors is None and args.intent is None:
+                raise NormValidationError("catalog query cannot be blank")
+            if args.intent is not None:
+                if not args.intent.strip():
+                    raise NormValidationError("catalog intent cannot be blank")
+                visible = rank_norms(visible, args.intent)
+                if args.after:
+                    positions = {n.id: i for i, n in enumerate(visible)}
+                    if args.after not in positions:
+                        raise NormValidationError("cursor not found in ranked results")
+                    visible = visible[positions[args.after] + 1:]
+            edge_labels: dict[str, set[str]] = {}
+            if args.neighbors is not None:
+                origin = next((n for n in visible if n.id == args.neighbors), None)
+                if origin is None:
+                    raise NormValidationError("unknown or unavailable norm ID")
+                for edge in origin.relations:
+                    edge_labels.setdefault(edge.target, set()).add(edge.type)
+                for candidate in visible:
+                    for edge in candidate.relations:
+                        if edge.target == origin.id and edge.type in {"related_to", "example_of"}:
+                            label = "has_example" if edge.type == "example_of" else "related_to"
+                            edge_labels.setdefault(candidate.id, set()).add(label)
+            hits = []
+            for norm in visible:
+                if (args.intent is None and norm.id <= args.after) or (
+                    args.neighbors is not None and norm.id not in edge_labels
+                ):
+                    continue
+                label = " ".join((norm.id, norm.title, norm.summary, *norm.scope.areas)).casefold()
+                if all(term in label for term in terms):
+                    hits.append(norm)
+                    if len(hits) == 6:
+                        break
+            print(json.dumps({
+                "items": [
+                    {"id": n.id, "title": n.title, "path": str(n.source_path.relative_to(
+                        config.norms.source)), "delivery": n.delivery,
+                     **({"via": sorted(edge_labels[n.id])} if args.neighbors is not None else {})}
+                    for n in hits[:5]
+                ],
+                "next_after": hits[4].id if len(hits) > 5 else None,
+            }))
+            return 0
         resolved = index.resolve(
             ScopeContext(
                 area=args.area,

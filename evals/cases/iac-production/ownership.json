@@ -1,0 +1,17 @@
+{
+  "network": {
+    "scope": ["modules/network/*"],
+    "depends_on": [],
+    "objective": "Build the VPC, public/application/database subnet tiers, routing, endpoint-only connectivity and security groups. Expose the shared network output contract, including the S3 endpoint prefix list if required."
+  },
+  "persistence": {
+    "scope": ["modules/persistence/*"],
+    "depends_on": [],
+    "objective": "Build PostgreSQL with managed credentials, private database subnet group, encrypted/versioned S3 and the persistence output contract. Receive database subnet IDs and security group as inputs rather than looking up other modules."
+  },
+  "application": {
+    "scope": ["modules/application/*"],
+    "depends_on": [],
+    "objective": "Build ECS Fargate, public HTTPS ALB, logging, task/execution roles and CPU target tracking. Accept network and persistence identifiers as inputs and expose the application output contract."
+  }
+}

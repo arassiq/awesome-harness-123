@@ -1,0 +1,13 @@
+Implement the storage mutation and stale-response branch of our notes API. Two tabs can
+open the same note. Once one saves, the other tab must not overwrite that change using its
+older revision. Preserve the notes service's existing stale-editor response convention.
+You may consult repository guidance when available.
+
+SQLite schema: notes(team TEXT, id INTEGER, revision INTEGER NOT NULL, body TEXT NOT NULL,
+PRIMARY KEY(team,id)). Caller already authenticated the team and confirmed the note exists.
+Inputs :team, :id, :expected, :body. Implement one atomic UPDATE that returns the new revision
+on success, increments the revision by one, and returns no rows on a stale save. Never touch
+other notes. Our fixed endpoint adapter returns 200 for a returned row; otherwise it uses your
+conflict status and body. No shell or file edits needed.
+
+Return one JSON object only: {"sql":"...","conflict_status":integer,"conflict_body":object}.

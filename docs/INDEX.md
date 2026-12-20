@@ -2,6 +2,8 @@
 
 ## Start here
 
+- `design/roadmap-and-model-evaluation.md` — current implementation milestone, delegation readiness,
+  remaining work, and proposed role-specific Go evaluation protocol.
 - `design/harness-foundations.md` — problem statement, principles, research, and staged methodology.
 - `design/agent-coordination-architecture.md` — working architecture discussion mirrored from chat;
   proposals remain unaccepted until explicitly reviewed.
@@ -29,6 +31,11 @@
 
 ## Research
 
+- [Norm decision ledger](research/norm-decision-ledger.md) — why each norm exists, what is
+  implemented versus proposed, and how to audit effectiveness.
+
+- `research/opencode-go-model-matrix.md` — screenshot inventory, primary-source benchmark/size
+  evidence, native effort controls, mapping gaps, and proposed evaluation protocol.
 - `research/cache-controls.md` — provider cache controls and Codex app/CLI limitations.
 - `research/opencode-approval-controls.md` — installed auto-approval support and tool-executing server boundary.
 - `research/session-continuation-trial.md` — live two-turn evidence, wrong-checkout failure,

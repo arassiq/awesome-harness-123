@@ -1,0 +1,9 @@
+variable "container_port" { type = number }
+variable "cpu" { type = number }
+variable "memory" { type = number }
+variable "desired_count" { type = number }
+variable "min_capacity" { type = number }
+variable "max_capacity" { type = number }
+variable "cpu_target_percent" { type = number }
+variable "database_backup_days" { type = number }
+variable "log_retention_days" { type = number }

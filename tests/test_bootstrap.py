@@ -84,7 +84,7 @@ def test_initialize_upgrades_exact_empty_generated_norm_index(tmp_path: Path) ->
     initialized = initialize(tmp_path)
 
     assert index in initialized
-    assert "backend.python.api_design" in index.read_text(encoding="utf-8")
+    assert index.read_text() == (Path(__file__).resolve().parents[1] / "norms/INDEX.md").read_text()
 
 
 def test_repeated_initialization_is_idempotent(tmp_path: Path) -> None:

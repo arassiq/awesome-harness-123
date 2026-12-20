@@ -144,8 +144,28 @@ norms/
         └── testing.md
 ```
 
-All three examples are draft and advisory. They are authoring scaffolds, not accepted engineering
-rules.
+These three stable IDs began as scaffolds and now hold concrete draft advisory guidance. The
+[portable index](../../norms/INDEX.md) lists the additional authored domains. In an initialized
+target, `harness norms catalog . --query pagination --include-drafts` ranks visible cards;
+each page contains at most five IDs, titles, delivery classes and paths relative to the configured
+norm root. This is discovery, not a replacement for deterministic scope selection.
+
+Use `catalog --neighbors ID` instead of `--query` for one-hop previews. It returns visible
+outgoing typed relations, symmetric navigation for `related_to`, and `has_example` as a display
+label for an incoming `example_of` relation. It accepts the same stable-ID pagination and draft
+visibility controls. No neighbor bodies are loaded into the response; this does not change the
+resolver's prerequisite rules. New worked recipes have individual area selectors so requesting
+one does not load every example for the parent topic.
+
+Default `--query` (alias `--intent`) uses BM25: overlapping rare words contribute more than
+common words, with frequency saturation and document length normalization. `--all-terms` is
+the explicit legacy metadata filter. Ranked pagination uses the last ranked ID as a cursor,
+not lexical ID order. This builds term counts locally per invocation, not a persistent disk index.
+Exact-ID `harness norms read . --id ID` returns one visible body, not a path or dependency closure.
+The managed OpenCode plugin registers `norms_search(query, after?)` and `norms_read(id)`
+alongside `norms_resolve`; disabled norms register none. Configure draft visibility in the
+project, not in model-supplied arguments. Refresh an existing managed projection with the updated
+harness on PATH and `harness apply`, then start a new runtime session.
 
 The library also contains the user-requested active advisory norm
 `architecture.project_structure` under `norms/architecture/`. It is scoped to design, scaffolding,
